@@ -73,7 +73,7 @@ function FormField({ field }) {
         type={field.type || "text"}
         {...register(field.name)}
         placeholder={field.placeholder}
-        className="w-full p-2 border rounded"
+        className="w-full p-2 border rounded border-gray-300"
       />
       {errors[field.name] && (
         <p className="text-red-600 text-sm">{errors[field.name]?.message}</p>

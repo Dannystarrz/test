@@ -47,6 +47,8 @@ export default function Chaplain() {
         } catch (err) {
             console.error(err);
             alert("Failed to create new chaplain");
+        }finally{
+          fetchChaplains();
         }
     };
 

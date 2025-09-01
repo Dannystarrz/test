@@ -3,11 +3,18 @@ import PageButton from '@/app/components/PageButton'
 import Table from '@/app/components/Table'
 import React from 'react'
 import { useEffect, useState } from "react";
+import * as yup from "yup";
+import CreateModal from '@/app/components/CreateModal';
 
 export default function Users() {
 
      const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  
+  const toggleModal = ()=>{
+        setIsModalOpen(true);
+    }
 
   async function fetchUsers() {
     try {
@@ -22,13 +29,52 @@ export default function Users() {
     }
   }
 
+        const handleCreate = async (newRow) => {
+        try {
+            const res = await fetch("/api/user", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(newRow),
+            });
+
+            if (!res.ok) throw new Error("Failed to create row");
+
+            const createdRow = await res.json();
+
+            // Update table state immediately
+            setUsers((prev) => [...prev, createdRow]);
+
+        } catch (err) {
+            console.error(err);
+            alert("Failed to create new user");
+        }finally{
+          fetchUsers();
+        }
+    };
+
   useEffect(() => {
 
     fetchUsers();
   }, []);
 
 
+    const fields = [
+        { name: "Username", label: "Username", placeholder: "Enter username" },
+        { name: "Email", label: "Email", placeholder: "Enter email", type: "email" },
+        { name: "Role", label: "User Role", placeholder: "Enter user role" },
+        { name: "PhoneNumber", label: "Phone Number", placeholder: "Enter phone" },
+    ];
 
+    const schema = yup.object().shape({
+        Username: yup.string().required("Username is required"),
+        Email: yup.string().email("Invalid email").required("Email is required"),
+        Role: yup.string().required("User role is required"),
+        PhoneNumber: yup
+            .string()
+            .matches(/^[0-9]+$/, "Phone number must be digits only")
+            .min(10, "Phone number must be at least 10 digits")
+            .required("Phone number is required"),
+    });
 
 
   const columns = [
@@ -45,7 +91,7 @@ export default function Users() {
         <div className="rounded-lg border border-[#E0E0E0] bg-white w-full p-6 h-full">
             <div className="flex items-center w-full justify-between">
                 <p className="text-2xl font-medium">Users</p>
-                <PageButton />
+                <PageButton popModal={toggleModal}/>
             </div>
             <input type="text" className="w-full rounded-lg border border-[#E0E0E0] px-4 py-3 mt-4 bg-gray-50" placeholder="Search..." />
             <Table columns={columns}
@@ -53,6 +99,15 @@ export default function Users() {
                 updateUrl={"/api/user"}
                 refreshData={fetchUsers}
                 />
+
+            <CreateModal
+                isOpen={isModalOpen}
+                onClose={() => setIsModalOpen(false)}
+                onSubmitData={handleCreate}
+                fields={fields}
+                schema={schema}
+                title="Add New User"
+            />
         </div>
     )
 }

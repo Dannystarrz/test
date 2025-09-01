@@ -1,0 +1,2 @@
+> Ready on http://localhost:\\.\pipe\d1db37ee-c694-4f88-8b6c-2ca286d14817
+JWT_SECRET in API: faa1ba596307b472f78d16cb2c8a0e11d79b369bcccf5c67fa1702f4fff24c2423b5d96fb4b2dc52946e66df6a0b31c58cf151610bec1fe55c458b6e063383fa

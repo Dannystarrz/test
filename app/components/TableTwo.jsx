@@ -176,15 +176,17 @@ export default function TableTwo({ columns, data, onEdit, updateUrl, refreshData
 
       {/* Edit Modal */}
       {selectedRow && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg shadow-lg w-[400px] p-6 relative">
-            <button
-              onClick={closeModal}
-              className="absolute top-3 right-3 text-gray-500 hover:text-gray-800"
-            >
-              <X size={18} />
-            </button>
-            <h2 className="text-lg font-semibold mb-4">Edit Row</h2>
+        <div className="fixed inset-0 bg-black/40 h-screen w-screen flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg shadow-lg w-[400px] h-[80%] px-6 pb-6 relative overflow-y-auto">
+            <div className="w-full flex items-center py-3 bg-white sticky top-0 left-0 justify-between">
+              <h2 className="text-lg font-semibold mb-4">Edit Row</h2>
+              <button
+                onClick={closeModal}
+                className=" text-gray-500 hover:text-gray-800"
+              >
+                <X size={18} />
+              </button>
+            </div>
             <div className="space-y-3">
               {columns?.map((col, idx) => (
                 <div key={idx} className="flex flex-col">
@@ -193,7 +195,7 @@ export default function TableTwo({ columns, data, onEdit, updateUrl, refreshData
                     type="text"
                     value={editedRow[col.accessor] ?? ""}
                     onChange={(e) => handleChange(col.accessor, e.target.value)}
-                    className="border px-2 py-1 rounded w-full"
+                    className="border px-2 py-1 rounded w-full border-gray-300"
                   />
                 </div>
               ))}
