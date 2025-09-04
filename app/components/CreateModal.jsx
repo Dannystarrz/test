@@ -1,6 +1,6 @@
 "use client";
 
-import { useForm, FormProvider } from "react-hook-form";
+import { useForm, FormProvider, useFormContext } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 
 export default function CreateModal({
@@ -61,20 +61,40 @@ export default function CreateModal({
 }
 
 // Separate component to use form context
-import { useFormContext } from "react-hook-form";
-
 function FormField({ field }) {
-  const { register, formState: { errors } } = useFormContext();
+  const {
+    register,
+    formState: { errors },
+  } = useFormContext();
 
   return (
     <div>
       <label className="block mb-1 font-medium">{field.label}</label>
-      <input
-        type={field.type || "text"}
-        {...register(field.name)}
-        placeholder={field.placeholder}
-        className="w-full p-2 border rounded border-gray-300"
-      />
+
+      {field.type === "select" ? (
+        <select
+          {...register(field.name)}
+          className="w-full p-2 border rounded border-gray-300"
+          defaultValue=""
+        >
+          <option value="" disabled>
+            Select {field.label}
+          </option>
+          {field.options?.map((opt) => (
+            <option key={opt.value} value={opt.value}>
+              {opt.value}
+            </option>
+          ))}
+        </select>
+      ) : (
+        <input
+          type={field.type || "text"}
+          {...register(field.name)}
+          placeholder={field.placeholder}
+          className="w-full p-2 border rounded border-gray-300"
+        />
+      )}
+
       {errors[field.name] && (
         <p className="text-red-600 text-sm">{errors[field.name]?.message}</p>
       )}

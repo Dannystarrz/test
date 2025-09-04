@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getDb } from "@/lib/db";
+import bcrypt from "bcrypt";
 
 export async function GET() {
   try {
@@ -14,8 +15,14 @@ export async function GET() {
 
 export async function POST(req) {
   try {
-    const { Username, Email, Role, ProfilePicture, PhoneNumber, PHash } = await req.json();
+    const { Username, Email, Role, ProfilePicture, PhoneNumber, Password } = await req.json();
     const pool = await getDb();
+    console.log("Incoming body:", { Username, Email, Role, ProfilePicture, PhoneNumber, Password });
+
+
+    // hash the password before saving
+    const saltRounds = 10; // adjust if you want stronger/slower hashing
+    const hashedPassword = await bcrypt.hash(Password, saltRounds);
 
     await pool
       .request()
@@ -24,9 +31,9 @@ export async function POST(req) {
       .input("Role", Role)
       .input("ProfilePicture", ProfilePicture)
       .input("PhoneNumber", PhoneNumber)
-      .input("PHash", PHash)
+      .input("Password", hashedPassword) // store hash, not plain PHash
       .query(
-        "INSERT INTO Users (Username, Email, Role, ProfilePicture, PhoneNumber, PHash) VALUES (@Username, @Email, @Role, @ProfilePicture, @PhoneNumber, @PHash)"
+        "INSERT INTO Users (Username, Email, Role, ProfilePicture, PhoneNumber, PHash) VALUES (@Username, @Email, @Role, @ProfilePicture, @PhoneNumber, @Password)"
       );
 
     return NextResponse.json({ message: "User created" }, { status: 201 });

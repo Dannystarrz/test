@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import { getDb } from "@/lib/db";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
-import { cookies } from "next/headers";
 
 export async function POST(req) {
   try {
@@ -27,32 +26,43 @@ export async function POST(req) {
       return NextResponse.json({ error: "Invalid credentials" }, { status: 401 });
     }
 
+    if (!process.env.JWT_SECRET) {
+      console.error("❌ JWT_SECRET is missing!");
+      return NextResponse.json({ error: "Server misconfiguration" }, { status: 500 });
+    }
     // Create JWT
     const token = jwt.sign(
-      { id: user.id, Username: user.Username },
-      "faa1ba596307b472f78d16cb2c8a0e11d79b369bcccf5c67fa1702f4fff24c2423b5d96fb4b2dc52946e66df6a0b31c58cf151610bec1fe55c458b6e063383fa",
+      { 
+        id: user.id, 
+        Username: user.Username,  
+        role: user.Role, 
+        diocese: user.Diocese 
+      },
+      process.env.JWT_SECRET,
       { expiresIn: "1h" }
     );
 
-//     console.log("Token:", token);
-// console.log("JWT_SECRET in middleware:", process.env.JWT_SECRET);
-console.log("JWT_SECRET in API:", process.env.JWT_SECRET);
 
-
-
- 
-     const cookieStore = await cookies();
-    cookieStore.set("auth", token, {
-      httpOnly: true,
-      // secure: process.env.NODE_ENV === "production",
-      secure: process.env.NODE_ENV === "production" ? true : false,
-      sameSite: "lax",
-      path: "/", 
+    // ✅ Build response and set cookie properly
+    const res = NextResponse.json({
+      message: "Login successful",
+      Username: user.Username,
+      role: user.Role,
+      diocese: user.Diocese,
     });
 
-    return NextResponse.json({ message: "Login successful", Username: user.Username });
+    res.cookies.set("auth", token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      path: "/",
+    });
+
+    return res;
+
   } catch (err) {
     console.error("Login error:", err);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }
+

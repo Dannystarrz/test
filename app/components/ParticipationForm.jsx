@@ -7,12 +7,13 @@ import * as yup from "yup";
 import TableTwo from "@/app/components/TableTwo";
 // import { CldUploadButton } from "next-cloudinary";
 import dynamic from "next/dynamic";
+import { useAuth } from "../contexts/AuthContext";
 
 // dynamically import Cloudinary component with SSR disabled
-const CldUploadButton = dynamic(
-  () => import("next-cloudinary").then((mod) => mod.CldUploadButton),
-  { ssr: false }
-);
+// const CldUploadButton = dynamic(
+//   () => import("next-cloudinary").then((mod) => mod.CldUploadButton),
+//   { ssr: false }
+// );
 
 
 const schema = yup.object().shape({
@@ -36,10 +37,15 @@ const schema = yup.object().shape({
 export default function ParticipationForm() {
   //  if (typeof window === "undefined") return null;
 
+  const { user } = useAuth();
+
   const [participants, setParticipants] = useState([]);
+  const [province, setProvince] = useState([]);
+  const [diocese, setDiocese] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isOpen, setIsOpen] = useState(false);
   const [imageUrl, setImageUrl] = useState(null);
+   const [passportFile, setPassportFile] = useState(null);
 
 
   const methods = useForm({
@@ -82,13 +88,22 @@ export default function ParticipationForm() {
 
  
 
-  const fetchParticipants = async () => {
+const fetchParticipants = async () => {
     try {
-      const res = await fetch("/api/participationform");
+      // ✅ pass role & diocese to backend for filtering
+      const res = await fetch(`/api/participationform`);
       if (!res.ok) throw new Error("Failed to fetch participants");
       const data = await res.json();
-      setParticipants(data);
-      console.log(data);
+
+      // ✅ safeguard: filter on frontend too if not admin
+      const filtered =
+        user.role === "Admin"
+          ? data
+          : data.filter(
+            (p) => p?.Diocese?.trim().toLowerCase() === user?.diocese?.trim().toLowerCase()
+          );
+
+      setParticipants(filtered);
     } catch (err) {
       console.error(err);
     } finally {
@@ -96,44 +111,79 @@ export default function ParticipationForm() {
     }
   };
 
+
    const onSubmit = async (data) => {
+    const formData = new FormData();
+
+    // append text fields
+    Object.keys(data).forEach((key) => {
+      if (key !== "passportPhoto") {
+        formData.append(key, data[key]);
+      }
+    });
+
+    // append file
+    if (passportFile) {
+      formData.append("passportPhoto", passportFile);
+    }
+
     try {
       const res = await fetch("/api/participationform", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
+        body: formData,
       });
-
-      if (!res.ok) throw new Error("Failed to submit form");
-
       const result = await res.json();
-      console.log("Form submitted ✅", result);
-      setIsOpen(false);
-      fetchParticipants();
-      alert("Form submitted successfully!");
+      console.log("Success:", result);
     } catch (err) {
-      console.error("Submission error:", err);
-      alert("Something went wrong ❌");
+      console.error("Upload error:", err);
+    }finally{
+      fetchParticipants();
+      setIsOpen(false);
     }
   };
 
 
-  useEffect(() => {
+  async function fetchProvince() {
+    try {
+      const res = await fetch("/api/province");
+      if (!res.ok) throw new Error("Failed to fetch province");
+      const data = await res.json();
+      setProvince(data);
+    } catch (err) {
+      console.error("Error loading province:", err);
+    }
+  }
+  async function fetchDiocese() {
+    try {
+      const res = await fetch("/api/diocese");
+      if (!res.ok) throw new Error("Failed to fetch diocese");
+      const data = await res.json();
+      setDiocese(data);
+    } catch (err) {
+      console.error("Error loading diocese:", err);
+    }
+  }
 
-    fetchParticipants();
-  }, []);
+
+  useEffect(() => {
+    if (user) {
+      fetchParticipants();
+      fetchDiocese();
+      fetchProvince();
+    }
+  }, [user]);
 
   const columns = [
     { header: "ID", accessor: "id" },
-    { header: "Name", accessor: "name" },
-    { header: "Title", accessor: "title" },
-    { header: "Surname", accessor: "surname" },
-    { header: "Age", accessor: "age" },
-    { header: "Address", accessor: "address" },
-    { header: "Province", accessor: "province" },
-    { header: "Diocese", accessor: "diocese" },
-    { header: "Parish", accessor: "parish" },
-    { header: "Designation", accessor: "designation" },
+    { header: "Name", accessor: "Name" },
+    { header: "Title", accessor: "Title" },
+    { header: "Surname", accessor: "Surname" },
+    { header: "Age", accessor: "Age" },
+    { header: "Address", accessor: "Address" },
+    { header: "Province", accessor: "Province" },
+    { header: "Diocese", accessor: "Diocese" },
+    { header: "Parish", accessor: "Parish" },
+    { header: "Designation", accessor: "Designation" },
   ];
 
   if (loading) return <p className="text-center mt-10">Loading participants...</p>;
@@ -142,7 +192,7 @@ export default function ParticipationForm() {
   return (
     <div className="rounded-lg border border-[#E0E0E0] bg-white w-full p-6 h-full">
       <div className="flex items-center w-full justify-between">
-        <p className="text-2xl font-medium">Chaplains</p>
+        <p className="text-2xl font-medium">Participants</p>
         <button className="rounded-lg bg-[#03064B] hover:bg-[#060D9D] text-white flex items-center justify-center py-3 px-5"
           onClick={() => setIsOpen(true)}
         >
@@ -266,9 +316,12 @@ export default function ParticipationForm() {
                     })}
                     className="w-full border border-[#E0E0E0] p-2 rounded"
                   >
-                    <option value="">Select province</option>
-                    <option value="Province1">Province 1</option>
-                    <option value="Province2">Province 2</option>
+                    <option disabled value="">select Province</option>
+                    {
+                        province.map((pro) => (
+                          <option key={pro.Id} value={pro.ProvinceCode}>{pro.ProvinceCode}</option>
+                        ))
+                    }
                   </select>
                   <p className="text-red-500 text-sm">
                     {errors.province?.message}
@@ -284,9 +337,12 @@ export default function ParticipationForm() {
                     })}
                     className="w-full border border-[#E0E0E0] p-2 rounded"
                   >
-                    <option value="">Select diocese</option>
-                    <option value="Diocese1">Diocese 1</option>
-                    <option value="Diocese2">Diocese 2</option>
+                    <option disabled value="">select diocese</option>
+                    {
+                        diocese.map((dio) => (
+                          <option key={dio.Id} value={dio.Diocese}>{dio.Diocese}</option>
+                        ))
+                    }
                   </select>
                   <p className="text-red-500 text-sm">
                     {errors.diocese?.message}
@@ -327,41 +383,45 @@ export default function ParticipationForm() {
               </div>
 
               {/* Passport Photo */}
-              <Controller
-                name="passportPhoto"
-                control={control}
-                render={({ field }) => (
-                  <div>
-                    <CldUploadButton
-                      uploadPreset="new_preset"
-                      onSuccess={(result) => {
-                        const url = result?.info?.secure_url;
-                        if (url) {
-                          setImageUrl(url);
-                          setValue("passportPhoto", url, { shouldValidate: true });
-                          field.onChange(url);
-                        }
-                      }}
-                      aschild="true"
-                    >
-                      {/* you probably want a trigger button here */}
-                      
-                    </CldUploadButton>
+                <Controller
+                  name="passportPhoto"
+                  control={control}
+                  render={({ field }) => (
+                    <div>
+                      <label className="block text-gray-500 font-medium">
+                        Passport Photo<span className="text-red-500">*</span>
+                      </label>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={(e) => {
+                          const file = e.target.files[0];
+                          field.onChange(file); // keeps RHF happy
+                          setPassportFile(file); // <-- raw File stored
+                          if (file) {
+                            setImageUrl(URL.createObjectURL(file));
+                          }
+                        }}
+                        className="w-full border border-[#E0E0E0] p-2 rounded"
+                      />
 
-                    {imageUrl && (
-                      <div className="mt-4">
-                        <img src={imageUrl} alt="Uploaded" width={200} />
-                      </div>
-                    )}
+                      {imageUrl && (
+                        <div className="mt-4">
+                          <img
+                            src={imageUrl}
+                            alt="Uploaded Preview"
+                            className="w-48 h-auto rounded shadow"
+                          />
+                        </div>
+                      )}
 
-                    {errors.passportPhoto && (
-                      <p className="text-red-500 text-sm">
-                        {errors.passportPhoto.message}
-                      </p>
-                    )}
-                  </div>
-                )}
-              />
+                      {errors.passportPhoto && (
+                        <p className="text-red-500 text-sm">{errors.passportPhoto.message}</p>
+                      )}
+                    </div>
+                  )}
+                />
+
 
 
               {/* Buttons */}

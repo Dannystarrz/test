@@ -59,9 +59,8 @@ export default function Roles() {
 
 
       const fields = [
-        { name: "Coordinator", label: "Coordinator Name", placeholder: "Enter name" },
-        { name: "PhoneNumber", label: "Phone Number", placeholder: "Enter phone" },
-        { name: "Email", label: "Email", placeholder: "Enter email", type: "email" },
+        { name: "Role", label: "Role", placeholder: "Enter role name" },
+        { name: "RoleCode", label: "Role Code", placeholder: "Enter role code" },
     ];
 
     const schema = yup.object().shape({

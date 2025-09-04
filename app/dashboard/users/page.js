@@ -8,9 +8,11 @@ import CreateModal from '@/app/components/CreateModal';
 
 export default function Users() {
 
-     const [users, setUsers] = useState([]);
+  const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [roles, setRoles] = useState([]);
+  const [diocese, setDiocese] = useState([]);
   
   const toggleModal = ()=>{
         setIsModalOpen(true);
@@ -29,7 +31,29 @@ export default function Users() {
     }
   }
 
+  async function fetchRoles() {
+    try {
+      const res = await fetch("/api/role");
+      if (!res.ok) throw new Error("Failed to fetch roles");
+      const data = await res.json();
+      setRoles(data);
+    } catch (err) {
+      console.error("Error loading roles:", err);
+    }
+  }
+  async function fetchDiocese() {
+    try {
+      const res = await fetch("/api/diocese");
+      if (!res.ok) throw new Error("Failed to fetch diocese");
+      const data = await res.json();
+      setDiocese(data);
+    } catch (err) {
+      console.error("Error loading diocese:", err);
+    }
+  }
+
         const handleCreate = async (newRow) => {
+          console.log(newRow);
         try {
             const res = await fetch("/api/user", {
                 method: "POST",
@@ -55,25 +79,41 @@ export default function Users() {
   useEffect(() => {
 
     fetchUsers();
+    fetchRoles();
+    fetchDiocese();
   }, []);
 
 
-    const fields = [
-        { name: "Username", label: "Username", placeholder: "Enter username" },
-        { name: "Email", label: "Email", placeholder: "Enter email", type: "email" },
-        { name: "Role", label: "User Role", placeholder: "Enter user role" },
-        { name: "PhoneNumber", label: "Phone Number", placeholder: "Enter phone" },
-    ];
+  const fields = [
+    { name: "Username", label: "Username", placeholder: "Enter username" },
+    { name: "Email", label: "Email", placeholder: "Enter email", type: "email" },
+    {
+      name: "Role", label: "User Role", type: "select",
+      options: roles.map((role) => ({
+        value: role.Role,
+      })),
+    },
+    {
+      name: "Diocese", label: "Diocese", type: "select",
+      options: diocese.map((dio) => ({
+        value: dio.Diocese,
+      })),
+    },
+    { name: "PhoneNumber", label: "Phone Number", placeholder: "Enter phone" },
+    { name: "Password", label: "Password", placeholder: "Create a password" },
+  ];
 
     const schema = yup.object().shape({
         Username: yup.string().required("Username is required"),
         Email: yup.string().email("Invalid email").required("Email is required"),
         Role: yup.string().required("User role is required"),
+        Diocese: yup.string().required("Diocese is required"),
         PhoneNumber: yup
             .string()
             .matches(/^[0-9]+$/, "Phone number must be digits only")
             .min(10, "Phone number must be at least 10 digits")
             .required("Phone number is required"),
+        Password: yup.string().min(6, "Password must be at least 6 characters").required("Password is required"),
     });
 
 
@@ -82,6 +122,7 @@ export default function Users() {
     { header: "Username", accessor: "Username" },
     { header: "Email", accessor: "Email" },
     { header: "Role", accessor: "Role" },
+    { header: "Diocese", accessor: "Diocese" },
     { header: "Phone Number", accessor: "PhoneNumber" },
   ];
 

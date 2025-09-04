@@ -1,12 +1,15 @@
 "use client";
 import { useState } from "react";
-import { Pencil, Trash2, X } from "lucide-react";
+import { Pencil, PrinterIcon, Trash2, X } from "lucide-react";
+import { useRouter } from "next/navigation";
 
 export default function TableTwo({ columns, data, onEdit, updateUrl, refreshData }) {
   const [hoveredRow, setHoveredRow] = useState(null);
   const [selectedRow, setSelectedRow] = useState(null);
   const [editedRow, setEditedRow] = useState({});
   const [currentPage, setCurrentPage] = useState(1);
+
+  const navigate = useRouter();
 
   const rowsPerPage = 10;
   const totalPages = Math.ceil(data?.length / rowsPerPage) || 1;
@@ -20,7 +23,7 @@ export default function TableTwo({ columns, data, onEdit, updateUrl, refreshData
   const handleNextPage = () =>
     setCurrentPage((prev) => Math.min(prev + 1, totalPages));
 
-  const paginatedData = data?.data?.slice(
+  const paginatedData = data?.slice(
     (currentPage - 1) * rowsPerPage,
     currentPage * rowsPerPage
   );
@@ -82,10 +85,39 @@ export default function TableTwo({ columns, data, onEdit, updateUrl, refreshData
   }
 };
 
+const handlePrint = (row) => {
+  const printWindow = window.open("", "", "width=600,height=400");
+
+  printWindow.document.write("<h3>Row Details</h3>");
+  printWindow.document.write("<div style='font-family: sans-serif;'>");
+
+  Object.entries(row).forEach(([key, value]) => {
+    if (typeof value === "string" && value.match(/\.(jpeg|jpg|png|gif|webp)$/i)) {
+      // Render image if value looks like an image URL
+      printWindow.document.write(`
+        <div style="display:flex; justify-items:center;">
+          <p><strong>${key}:</strong><br/>
+          <img src="${value}" alt="${key}" style="max-width:200px; margin-top:4px;" /></p>
+        </div>
+      `);
+    } else {
+      // Render as plain text
+      printWindow.document.write(`<p><strong>${key}:</strong> ${value ?? "-"}</p>`);
+    }
+  });
+
+  printWindow.document.write("</div>");
+  printWindow.document.close();
+  printWindow.print();
+};
+
+
+
 
   return (
     <>
       <div className="overflow-x-auto rounded-lg border border-gray-200 shadow-sm mt-5">
+        {data.length!==0&&<button onClick={()=>navigate.push(`/dashboard/participationform/printparticipant`)}>Print</button>}
         <table className="w-full border-collapse text-left text-sm text-gray-600">
           <thead className="bg-gray-50 text-gray-700">
             <tr>
@@ -119,6 +151,12 @@ export default function TableTwo({ columns, data, onEdit, updateUrl, refreshData
                       className="rounded-md p-2 hover:bg-gray-200"
                     >
                       <Pencil size={16} />
+                    </button>
+                    <button
+                      onClick={() => handlePrint(row)}
+                      className="rounded-md p-2 hover:bg-gray-200"
+                    >
+                      <PrinterIcon size={16} />
                     </button>
                     <button
                       onClick={() => handleDelete(row)}

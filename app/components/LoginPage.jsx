@@ -11,6 +11,7 @@ export default function LoginPage() {
   const navigate = useRouter();
   const [loading, setLoading] = useState(false);
   const [toast, setToast] = useState(false);
+  // const { login } = useAuth(); // ✅ get login from context
 
   // Initialize react-hook-form with FormProvider
   const methods = useForm({
@@ -20,17 +21,25 @@ export default function LoginPage() {
   const { handleSubmit, reset } = methods;
 
   const onSubmit = async (data) => {
+    console.log(JSON.stringify(data))
     try {
       setLoading(true);
 
       const res = await fetch("/api/login", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
       });
 
       if (res.ok) {
-        await res.json();
+        const result = await res.json();
+
+        // // ✅ Save user details in context
+        // login({
+        //   username: result.Username,
+        //   role: result.role,
+        //   diocese: result.diocese,
+        // });
+
         setToast(true);
         navigate.push("/dashboard");
       } else {
