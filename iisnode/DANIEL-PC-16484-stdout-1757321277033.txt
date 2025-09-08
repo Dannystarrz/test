@@ -1,0 +1,7 @@
+> Ready on http://localhost:\\.\pipe\fd6cdd3d-ca1e-4609-881c-d73dd110a7ff
+REQUEST: GET /
+REQUEST: GET /favicon.ico
+REQUEST: GET /favicon.ico
+REQUEST: GET /.well-known/appspecific/com.chrome.devtools.json
+REQUEST: POST /api/login
+REQUEST: POST /

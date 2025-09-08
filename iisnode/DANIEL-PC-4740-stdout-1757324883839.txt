@@ -1,0 +1,17 @@
+> Ready on http://localhost:\\.\pipe\1e61c709-8548-4dae-a07b-94eb73f3bfd1
+REQUEST: GET /
+REQUEST: GET /_next/image?url=%2FLogo.png&w=64&q=75
+REQUEST: GET /favicon.ico
+REQUEST: GET /favicon.ico
+REQUEST: POST /api/login
+REQUEST: GET /dashboard?_rsc=vusbg
+REQUEST: GET /_next/static/chunks/app/dashboard/page-37b618638d4d1754.js
+REQUEST: GET /_next/static/chunks/app/dashboard/layout-59421f823f04aecd.js
+REQUEST: GET /api/me
+REQUEST: GET /dashboard/participationform?_rsc=1h1b5
+REQUEST: GET /_next/static/chunks/app/dashboard/participationform/page-7b3ff5e65f1b231f.js
+REQUEST: GET /_next/static/chunks/902.b8665c0aea82cf79.js
+REQUEST: GET /api/participationform
+REQUEST: GET /api/diocese
+REQUEST: GET /api/province
+Headers x-user: {"Username":"Admin","role":"Admin","diocese":"diocese 1","iat":1757324899,"exp":1757328499}

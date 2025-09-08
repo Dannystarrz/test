@@ -1,0 +1,5 @@
+> Ready on http://localhost:\\.\pipe\e68c5240-1600-467a-8582-269c1e7e8fc6
+REQUEST: GET /
+REQUEST: GET /_next/image?url=%2FLogo.png&w=64&q=75
+REQUEST: GET /favicon.ico
+REQUEST: GET /favicon.ico

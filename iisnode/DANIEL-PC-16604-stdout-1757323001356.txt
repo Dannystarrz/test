@@ -1,0 +1,8 @@
+> Ready on http://localhost:\\.\pipe\9d58cf52-b72b-4381-b06e-20b90b6eeec6
+REQUEST: GET /
+REQUEST: GET /_next/image?url=%2FLogo.png&w=128&q=75
+REQUEST: GET /.well-known/appspecific/com.chrome.devtools.json
+REQUEST: GET /favicon.ico
+REQUEST: GET /favicon.ico
+REQUEST: POST /api/login
+REQUEST: POST /

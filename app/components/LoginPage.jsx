@@ -21,7 +21,6 @@ export default function LoginPage() {
   const { handleSubmit, reset } = methods;
 
   const onSubmit = async (data) => {
-    console.log(JSON.stringify(data))
     try {
       setLoading(true);
 
